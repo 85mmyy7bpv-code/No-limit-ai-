@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NovaScript AI — Local Script Builder</title>
-<meta name="description" content="A clean, local-first AI coding and script builder powered by Ollama.">
+<title>NovaScript AI — Cloud Script Builder</title>
+<meta name="description" content="A cloud-powered AI coding and script builder.">
 <style>
 :root{color-scheme:dark;--bg:#080b12;--panel:#101725;--panel2:#0c1220;--line:#253247;--text:#eef4ff;--muted:#91a3bd;--blue:#6ea8ff;--cyan:#65e0d0;--red:#ff8190}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0,#12213c 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -15,36 +15,33 @@ main{max-width:1150px;margin:36px auto;padding:0 20px}.hero{margin-bottom:25px}.
 </style>
 </head>
 <body>
-<header><div class="brand">NOVA<span>SCRIPT</span> AI</div><div class="pill">LOCAL AI • OLLAMA</div></header>
+<header><div class="brand">NOVA<span>SCRIPT</span> AI</div><div class="pill">CLOUD AI • GEMINI</div></header>
 <main>
-<section class="hero"><div class="eyebrow">Your coding workspace</div><h1>Build smarter.<br><em>Debug faster.</em></h1><p class="sub">Describe a script, ask for a code improvement, or paste an error. Connect to your own Ollama model to generate code locally.</p></section>
+<section class="hero"><div class="eyebrow">Your coding workspace</div><h1>Build smarter.<br><em>Debug faster.</em></h1><p class="sub">Describe a script, ask for a code improvement, or paste an error. NovaScript uses a secure cloud AI connection.</p></section>
 <div class="layout">
 <section class="card"><h2>Workspace setup</h2>
 <div class="field"><label for="endpoint">Ollama endpoint</label><input id="endpoint" value="http://localhost:11434" autocomplete="url"></div>
 <div class="field"><label for="model">Model name</label><input id="model" value="qwen2.5-coder:7b" placeholder="e.g. qwen2.5-coder:7b"></div>
 <div class="field"><label for="mode">Task</label><select id="mode"><option value="build">Build a script</option><option value="debug">Debug / fix code</option><option value="explain">Explain code</option><option value="review">Review for bugs and security</option></select></div>
 <div class="field"><label for="prompt">What should the AI do?</label><textarea id="prompt" placeholder="Example: Make a Python script that organizes files into folders by extension. Explain how to run it and include error handling."></textarea></div>
-<div class="buttons"><button id="run">Generate with Ollama</button><button class="secondary" id="check">Check connection</button></div>
-<p class="note">This page sends prompts to the Ollama endpoint you enter. For local Ollama, the service must be running and allow browser requests (CORS). This page does not send code to a hosted AI service.</p>
+<div class="buttons"><button id="run">Generate with AI</button></div>
+<p class="note">Your request is sent securely to the NovaScript cloud AI service. Never paste passwords, API keys, or other secrets into prompts.</p>
 </section>
-<section class="card"><div class="output-head"><h2>AI output</h2><button class="secondary" id="copy">Copy output</button></div><div class="status" id="status">Ready — connect Ollama to begin.</div><div class="output" id="output">Your generated code, explanations, and debugging suggestions will appear here.</div><div class="buttons"><button class="secondary" id="clear">Clear output</button></div></section>
+<section class="card"><div class="output-head"><h2>AI output</h2><button class="secondary" id="copy">Copy output</button></div><div class="status" id="status">Ready — describe what you want to build.</div><div class="output" id="output">Your generated code, explanations, and debugging suggestions will appear here.</div><div class="buttons"><button class="secondary" id="clear">Clear output</button></div></section>
 </div>
-</main><footer>NovaScript AI • Local-first script assistant • Review and test generated code before running it.</footer>
+</main><footer>NovaScript AI • Cloud-powered coding assistant • Review and test generated code before running it.</footer>
 <script>
 const $=id=>document.getElementById(id);const status=$('status'),out=$('output'),run=$('run');
 function setStatus(t,c=''){status.textContent=t;status.className='status '+c}
-async function check(){
- setStatus('Checking Ollama connection…');try{const r=await fetch($('endpoint').value.replace(/\/$/,'')+'/api/tags');if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();const names=(d.models||[]).map(m=>m.name);setStatus('Connected. Models found: '+(names.join(', ')||'none listed'),'ok');if(names.length&&!names.includes($('model').value))$('model').value=names[0]}catch(e){setStatus('Connection failed: '+e.message+' — ensure Ollama is running and browser access is allowed.','err')}
-}
 run.addEventListener('click',async()=>{
  const prompt=$('prompt').value.trim();if(!prompt){setStatus('Enter a task description first.','err');return}
- const mode=$('mode').value,model=$('model').value.trim(),endpoint=$('endpoint').value.replace(/\/$/,'');if(!model){setStatus('Enter a model name.','err');return}
- const instructions={build:'Create a reliable, readable solution. Provide complete code, usage instructions, and brief notes on assumptions.',debug:'Diagnose the supplied code or error. Explain the root cause, then provide corrected complete code and a concise test plan.',explain:'Explain the supplied code clearly, section by section, including inputs, outputs, and important concepts.',review:'Review the supplied code for bugs, reliability, security, and maintainability. List findings by severity and suggest concrete fixes.'};
- run.disabled=true;out.textContent='';setStatus('Generating… this may take a little while.');
- try{const r=await fetch(endpoint+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,prompt:instructions[mode]+'\n\nUser request:\n'+prompt,stream:false})});if(!r.ok)throw new Error('Ollama returned HTTP '+r.status);const d=await r.json();out.textContent=d.response||'No response text returned.';setStatus('Done. Check the output and test the code before running it.','ok')}
- catch(e){out.textContent='Could not reach Ollama.\n\n'+e.message+'\n\nCheck that Ollama is running at the endpoint, the selected model is installed, and CORS/browser access is configured. On an iPhone, localhost refers to the iPhone itself—not your computer. Use your computer’s reachable LAN address if Ollama is running there.';setStatus('Generation failed. See troubleshooting below.','err')}
+ const mode=$('mode').value,model=$('model').value;
+ const instructions={build:'Create a reliable, readable solution. Provide complete code, usage instructions, and assumptions.',debug:'Diagnose the supplied code or error. Explain the root cause, provide corrected complete code and a test plan.',explain:'Explain the supplied code clearly, section by section.',review:'Review the supplied code for bugs, security, reliability, and maintainability. Rank findings by severity and suggest fixes.'};
+ run.disabled=true;out.textContent='';setStatus('Generating with cloud AI…');
+ try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,mode,prompt:instructions[mode]+'\\n\\nUser request:\\n'+prompt})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed ('+r.status+')');out.textContent=d.text||'No response text returned.';setStatus('Generation complete. Review and test the code before running it.','ok')}
+ catch(e){out.textContent='Cloud AI request failed.\\n\\n'+e.message+'\\n\\nIf this continues, the cloud backend may not be deployed or its API secret may not be configured.';setStatus('Generation failed.','err')}
  finally{run.disabled=false}
 });
-$('check').addEventListener('click',check);$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.textContent);setStatus('Output copied.','ok')}catch{setStatus('Copy failed — select the output and copy manually.','err')}});$('clear').addEventListener('click',()=>{out.textContent='';setStatus('Output cleared.')});
-</script>
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.textContent);setStatus('Output copied.','ok')}catch{setStatus('Copy failed — select the output and copy manually.','err')}});
+$('clear').addEventListener('click',()=>{out.textContent='';setStatus('Output cleared.')});</script>
 </body></html>
